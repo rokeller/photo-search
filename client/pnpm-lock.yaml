@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@azure/msal-browser':
-        specifier: ^5.31.1
-        version: 5.31.1
+        specifier: ^5.31.2
+        version: 5.31.2
       '@azure/msal-react':
         specifier: ^5.9.0
-        version: 5.9.0(@azure/msal-browser@5.31.1)(react@19.3.1)
+        version: 5.9.0(@azure/msal-browser@5.31.2)(react@19.3.1)
       '@emotion/react':
         specifier: ^11.14.0
         version: 11.14.0(@types/react@19.3.3)(react@19.3.1)
@@ -78,8 +78,8 @@ importers:
 
 packages:
 
-  '@azure/msal-browser@5.31.1':
-    resolution: {integrity: sha512-DUthLEckBls+DlmJ0gHGJCNx/DH6uPup81v6l9jH1DIz8KPiMuPXfA4Ri4hGel7bwqkvHQW1Ln0vJqfZOQdmbQ==}
+  '@azure/msal-browser@5.31.2':
+    resolution: {integrity: sha512-nLoWuabcj67wiefYFryIXFlWUd9bm7Klv6+l7GmuhKBZ9WVqvRSYoYlqAOVMDgaPpXjhzrnAUeKE0dIZEr/nfQ==}
     engines: {node: '>=0.8.0'}
 
   '@azure/msal-common@16.18.0':
@@ -1170,15 +1170,15 @@ packages:
 
 snapshots:
 
-  '@azure/msal-browser@5.31.1':
+  '@azure/msal-browser@5.31.2':
     dependencies:
       '@azure/msal-common': 16.18.0
 
   '@azure/msal-common@16.18.0': {}
 
-  '@azure/msal-react@5.9.0(@azure/msal-browser@5.31.1)(react@19.3.1)':
+  '@azure/msal-react@5.9.0(@azure/msal-browser@5.31.2)(react@19.3.1)':
     dependencies:
-      '@azure/msal-browser': 5.31.1
+      '@azure/msal-browser': 5.31.2
       react: 19.3.1
 
   '@babel/code-frame@7.29.0':
