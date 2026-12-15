@@ -7,7 +7,7 @@ require (
 	github.com/disintegration/imaging v1.6.2 // direct
 	github.com/gorilla/mux v1.8.1 // direct
 	github.com/qdrant/go-client v1.20.3 // direct
-	google.golang.org/grpc v1.85.1 // direct
+	google.golang.org/grpc v1.86.0 // direct
 	gopkg.in/yaml.v3 v3.0.1
 	k8s.io/klog/v2 v2.140.0
 )
