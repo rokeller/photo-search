@@ -32,7 +32,7 @@
     "oxlint": "^1.97.0",
     "svgo": "^4.1.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2",
+    "vite": "^8.4.3",
     "vite-plugin-image-optimizer": "^2.0.3"
   }
 }
