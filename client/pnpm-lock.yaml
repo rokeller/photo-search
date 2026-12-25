@@ -58,8 +58,8 @@ importers:
         specifier: ^6.3.1
         version: 6.3.1(vite@8.4.4)
       globals:
-        specifier: ^17.15.0
-        version: 17.15.0
+        specifier: ^17.15.1
+        version: 17.15.1
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0
@@ -829,8 +829,8 @@ packages:
   function-bind@1.1.2:
     resolution: {integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==}
 
-  globals@17.15.0:
-    resolution: {integrity: sha512-OyBOdPnzu9B2lFpums9/4wcyNHx4haAxY2X5PgO9LqCvXJgKYMMr/1y4TU7om/vTy4eYqRsVes1ZTJEJYKap8Q==}
+  globals@17.15.1:
+    resolution: {integrity: sha512-F38EYmQkyFjZRJYF47oJBW7OrGX7bwqDeMJVty5FjcsaP7yxt32w+cx+4unNrLBwfkGTiyDu1S+cHj+/ZL+7gQ==}
     engines: {node: '>=18'}
 
   hasown@2.0.2:
@@ -1746,7 +1746,7 @@ snapshots:
 
   function-bind@1.1.2: {}
 
-  globals@17.15.0: {}
+  globals@17.15.1: {}
 
   hasown@2.0.2:
     dependencies:
