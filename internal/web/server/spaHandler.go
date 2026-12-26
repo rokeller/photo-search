@@ -48,7 +48,7 @@ func (h spaHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		"localPath", localPath,
 		"urlPath", r.URL.Path)
 	fi, err := os.Stat(localPath)
-	if os.IsNotExist(err) || fi.IsDir() {
+	if os.IsNotExist(err) || (err == nil && fi.IsDir()) {
 		// No dice, serve index.html instead, with 1d caching.
 		w.Header().Add("cache-control", "max-age=86400")
 		http.ServeFile(w, r, filepath.Join(h.staticPath, h.indexPath))

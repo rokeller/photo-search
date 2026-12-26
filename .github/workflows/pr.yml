@@ -42,8 +42,10 @@ jobs:
           cache-dependency-path: |
             go.sum
 
-      - name: Build Web Server
-        run: go build github.com/rokeller/photo-search/cmd/...
+      - name: Build and Test Web Server
+        run: |
+          go build github.com/rokeller/photo-search/cmd/...
+          go test github.com/rokeller/photo-search/...
 
   build-test-rust:
     runs-on: ubuntu-latest
