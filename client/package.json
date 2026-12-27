@@ -36,7 +36,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "globals": "^17.15.0",
     "jsdom": "^27.4.0",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "svgo": "^4.1.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
