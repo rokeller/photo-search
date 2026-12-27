@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, reopened, synchronize]
 
+# TODO: build container images to verify Dockerfiles too
+
 env:
   CARGO_TERM_COLOR: always
   RUSTUP_TOOLCHAIN: stable
@@ -71,7 +73,7 @@ jobs:
           rustup default ${{ env.RUSTUP_TOOLCHAIN }}
           cargo install cross --git https://github.com/cross-rs/cross
 
-      - name: Build Rust
+      - name: Build and Test Rust
         run: |
-          echo "*** Build for ${{ env.RUST_FINAL_TARGET }}"
           cross build --target ${{ env.RUST_FINAL_TARGET }}
+          cross test --bins --target ${{ env.RUST_FINAL_TARGET }}

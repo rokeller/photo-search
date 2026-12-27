@@ -3,7 +3,7 @@ use std::path::Path;
 use anyhow::{Error as E, Result};
 use candle_core::{Device, IndexOp, Tensor};
 use candle_nn::{Linear, Module, VarBuilder};
-use candle_transformers::models::distilbert::{Config, DistilBertModel, DTYPE};
+use candle_transformers::models::distilbert::{Config, DTYPE, DistilBertModel};
 use tokenizers::Tokenizer;
 
 pub struct Model {
@@ -104,4 +104,42 @@ fn load_dense_model(in_dim: usize, out_dim: usize, vb: candle_nn::VarBuilder) ->
     // "model.safetensors" in the "2_Dense" directory.
     let ws = vb.get_with_hints((out_dim, in_dim), "linear.weight", init_ws)?;
     Ok(Linear::new(ws, None))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{fs, time::SystemTime};
+
+    fn unique_temp_path(label: &str) -> std::path::PathBuf {
+        let nonce = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        std::env::temp_dir().join(format!("photos-{label}-{}-{nonce}", std::process::id()))
+    }
+
+    #[test]
+    fn rejects_missing_model_path() {
+        let path = unique_temp_path("embeddings-missing");
+
+        let error = Model::new(Device::Cpu, path.to_str().unwrap())
+            .err()
+            .unwrap();
+
+        assert!(error.to_string().contains("does not exist"));
+    }
+
+    #[test]
+    fn rejects_model_path_that_is_a_file() {
+        let path = unique_temp_path("embeddings-file");
+        fs::write(&path, "").unwrap();
+
+        let error = Model::new(Device::Cpu, path.to_str().unwrap())
+            .err()
+            .unwrap();
+
+        fs::remove_file(path).unwrap();
+        assert!(error.to_string().contains("is not a directory"));
+    }
 }
