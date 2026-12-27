@@ -1,7 +1,7 @@
 use std::convert::Infallible;
 
 use serde::Serialize;
-use warp::{http::StatusCode, Rejection, Reply};
+use warp::{Rejection, Reply, http::StatusCode};
 
 #[derive(Serialize)]
 struct ErrorResponse {
@@ -39,4 +39,48 @@ pub async fn handle_rejection(err: Rejection) -> std::result::Result<impl Reply,
     });
 
     Ok(warp::reply::with_status(json, code))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::handler::{InvalidQueryError, ServerError};
+    use warp::{Reply, reject};
+
+    #[derive(Debug)]
+    struct UnexpectedError;
+
+    impl reject::Reject for UnexpectedError {}
+
+    async fn status_for(rejection: Rejection) -> StatusCode {
+        handle_rejection(rejection)
+            .await
+            .unwrap()
+            .into_response()
+            .status()
+    }
+
+    #[tokio::test]
+    async fn maps_not_found_and_invalid_query_rejections() {
+        assert_eq!(status_for(reject::not_found()).await, StatusCode::NOT_FOUND);
+        assert_eq!(
+            status_for(reject::custom(InvalidQueryError())).await,
+            StatusCode::BAD_REQUEST
+        );
+    }
+
+    #[tokio::test]
+    async fn maps_server_and_unexpected_rejections_to_internal_error() {
+        assert_eq!(
+            status_for(reject::custom(ServerError {
+                message: "failed".to_string()
+            }))
+            .await,
+            StatusCode::INTERNAL_SERVER_ERROR
+        );
+        assert_eq!(
+            status_for(reject::custom(UnexpectedError)).await,
+            StatusCode::INTERNAL_SERVER_ERROR
+        );
+    }
 }

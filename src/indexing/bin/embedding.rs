@@ -73,7 +73,7 @@ impl Model {
                     "Failed to decode image '{}': {}. Skipping.",
                     path.as_ref().to_str().unwrap(),
                     e
-                )))
+                )));
             }
         };
 
@@ -105,4 +105,42 @@ fn load_model(device: &Device, base_path: &Path) -> Result<(clip::ClipModel, cli
     let model = clip::ClipModel::new(vb, &config)?;
 
     Ok((model, config))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{fs, time::SystemTime};
+
+    fn unique_temp_path(label: &str) -> std::path::PathBuf {
+        let nonce = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        std::env::temp_dir().join(format!("photos-{label}-{}-{nonce}", std::process::id()))
+    }
+
+    #[test]
+    fn rejects_missing_model_path() {
+        let path = unique_temp_path("indexing-missing");
+
+        let error = Model::new(Device::Cpu, path.to_str().unwrap())
+            .err()
+            .unwrap();
+
+        assert!(error.to_string().contains("does not exist"));
+    }
+
+    #[test]
+    fn rejects_model_path_that_is_a_file() {
+        let path = unique_temp_path("indexing-file");
+        fs::write(&path, "").unwrap();
+
+        let error = Model::new(Device::Cpu, path.to_str().unwrap())
+            .err()
+            .unwrap();
+
+        fs::remove_file(path).unwrap();
+        assert!(error.to_string().contains("is not a directory"));
+    }
 }

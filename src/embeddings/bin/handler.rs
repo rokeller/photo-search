@@ -3,9 +3,9 @@ use std::sync::{Arc, Mutex};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use warp::{
+    Reply,
     reject::{self, Reject, Rejection},
     reply::json,
-    Reply,
 };
 
 use crate::embedding;
@@ -72,3 +72,20 @@ pub struct ServerError {
 }
 
 impl Reject for ServerError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use warp::Reply;
+
+    #[tokio::test]
+    async fn health_handler_returns_healthy_status() {
+        let response = health_handler().await.unwrap().into_response();
+
+        assert_eq!(response.status(), warp::http::StatusCode::OK);
+        assert_eq!(
+            response.headers().get("content-type").unwrap(),
+            "application/json"
+        );
+    }
+}

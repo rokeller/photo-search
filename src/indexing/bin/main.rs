@@ -341,3 +341,56 @@ fn delete_photos_from_index(server_url: &String, paths: Vec<String>) -> Result<(
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{
+        io::{Read, Write},
+        net::TcpListener,
+        thread,
+    };
+
+    #[test]
+    fn fetch_current_index_collects_paths_from_each_page() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = thread::spawn(move || {
+            for (page, body) in [
+                (1, r#"{"values":["first.jpg"],"next_offset":"page-2"}"#),
+                (2, r#"{"values":["second.jpg"],"next_offset":null}"#),
+            ] {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut request = Vec::new();
+                let mut buffer = [0; 512];
+                while !request.windows(4).any(|window| window == b"\r\n\r\n") {
+                    let count = stream.read(&mut buffer).unwrap();
+                    assert_ne!(count, 0, "client closed before sending HTTP headers");
+                    request.extend_from_slice(&buffer[..count]);
+                }
+
+                let request = String::from_utf8(request).unwrap();
+                assert!(request.starts_with("GET /v1/index?size=1000"));
+                if page == 2 {
+                    assert!(request.contains("offset=page-2"));
+                }
+
+                write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    body.len(),
+                    body
+                )
+                .unwrap();
+            }
+        });
+
+        let paths = fetch_current_index(&format!("http://{address}")).unwrap();
+        server.join().unwrap();
+
+        assert_eq!(
+            paths,
+            HashSet::from(["first.jpg".to_string(), "second.jpg".to_string()])
+        );
+    }
+}

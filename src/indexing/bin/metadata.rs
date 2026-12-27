@@ -207,3 +207,73 @@ pub fn extract_timestamp_from_filename(filename: &String) -> Option<NaiveDateTim
 
     Some(NaiveDateTime::new(date, time))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn path_metadata_extracts_name_extension_and_relative_path() {
+        let base = Path::new("/photos");
+        let path = PathBuf::from("/photos/2024/IMG_2024.JPG");
+
+        let metadata = get_path_metadata(&path, base);
+
+        assert_eq!(metadata.name.as_deref(), Some("IMG_2024.JPG"));
+        assert_eq!(metadata.extension.as_deref(), Some("jpg"));
+        assert_eq!(metadata.path, "/photos/2024/IMG_2024.JPG");
+        assert_eq!(metadata.rel_path, "2024/IMG_2024.JPG");
+    }
+
+    #[test]
+    fn path_metadata_handles_missing_extension_and_outside_base() {
+        let base = Path::new("/photos");
+        let path = PathBuf::from("/elsewhere/photo");
+
+        let metadata = get_path_metadata(&path, base);
+
+        assert_eq!(metadata.name.as_deref(), Some("photo"));
+        assert_eq!(metadata.extension, None);
+        assert_eq!(metadata.rel_path, "");
+    }
+
+    #[test]
+    fn filename_timestamp_parses_date_and_time() {
+        let timestamp = extract_timestamp_from_filename(&"IMG_2024-03-05_14-06-07.jpg".to_string());
+
+        assert_eq!(
+            timestamp,
+            NaiveDate::from_ymd_opt(2024, 3, 5)
+                .unwrap()
+                .and_hms_opt(14, 6, 7)
+        );
+    }
+
+    #[test]
+    fn filename_timestamp_defaults_to_midnight_when_time_is_absent() {
+        let timestamp = extract_timestamp_from_filename(&"20240305-photo.jpg".to_string());
+
+        assert_eq!(
+            timestamp,
+            NaiveDate::from_ymd_opt(2024, 3, 5)
+                .unwrap()
+                .and_hms_opt(0, 0, 0)
+        );
+    }
+
+    #[test]
+    fn filename_timestamp_rejects_invalid_date_or_inconsistent_separators() {
+        for filename in [
+            "2024-02-30-photo.jpg",
+            "2024-03.05-photo.jpg",
+            "2024-03-05_14:06-07.jpg",
+            "photo.jpg",
+        ] {
+            assert_eq!(
+                extract_timestamp_from_filename(&filename.to_string()),
+                None,
+                "{filename}"
+            );
+        }
+    }
+}
