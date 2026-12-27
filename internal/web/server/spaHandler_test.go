@@ -86,3 +86,26 @@ func TestSpaHandlerServesNonAssetAndFallsBackForDirectory(t *testing.T) {
 		t.Fatalf("invalid filesystem path status = %d, want %d", invalidPathResponse.Code, http.StatusInternalServerError)
 	}
 }
+
+func TestSpaHandlerDoesNotServeThroughSymlinkOutsideStaticDir(t *testing.T) {
+	staticDir := t.TempDir()
+	outsideDir := t.TempDir()
+	secret := []byte("outside static directory")
+	if err := os.WriteFile(filepath.Join(outsideDir, "secret.txt"), secret, 0o644); err != nil {
+		t.Fatalf("write outside file: %v", err)
+	}
+	if err := os.Symlink(outsideDir, filepath.Join(staticDir, "escape")); err != nil {
+		t.Fatalf("create symlink: %v", err)
+	}
+
+	handler := newSpaHandler(staticDir)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/escape/secret.txt", nil))
+
+	if response.Code != http.StatusInternalServerError {
+		t.Fatalf("symlink escape status = %d, want %d", response.Code, http.StatusInternalServerError)
+	}
+	if response.Body.String() == string(secret) {
+		t.Fatal("served a file outside the static directory")
+	}
+}

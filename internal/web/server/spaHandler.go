@@ -13,16 +13,12 @@ import (
 type spaHandler struct {
 	staticPath string
 	indexPath  string
-
-	fs http.Handler
 }
 
 func newSpaHandler(staticPath string) spaHandler {
 	return spaHandler{
 		staticPath: staticPath,
 		indexPath:  "index.html",
-
-		fs: http.FileServer(http.Dir(staticPath)),
 	}
 }
 
@@ -35,27 +31,45 @@ func (h spaHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	root, err := os.OpenRoot(basePath)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	defer root.Close()
 
 	cleanURLPath := path.Clean("/" + r.URL.Path)
-	localPath := filepath.Join(basePath, filepath.FromSlash(cleanURLPath))
-	relPath, err := filepath.Rel(basePath, localPath)
-	if err != nil || relPath == ".." || strings.HasPrefix(relPath, ".."+string(os.PathSeparator)) {
-		http.Error(w, "invalid path", http.StatusBadRequest)
-		return
+	relPath := filepath.FromSlash(strings.TrimPrefix(cleanURLPath, "/"))
+	if relPath == "" {
+		relPath = "."
 	}
 
 	klog.V(2).InfoS("Serving static file",
-		"localPath", localPath,
+		"localPath", filepath.Join(basePath, relPath),
 		"urlPath", r.URL.Path)
-	fi, err := os.Stat(localPath)
-	if os.IsNotExist(err) || (err == nil && fi.IsDir()) {
+
+	file, err := root.Open(relPath)
+	if os.IsNotExist(err) {
 		// No dice, serve index.html instead, with 1d caching.
 		w.Header().Add("cache-control", "max-age=86400")
-		http.ServeFile(w, r, filepath.Join(h.staticPath, h.indexPath))
+		serveRootFile(w, r, root, h.indexPath)
 		return
-	} else if err != nil {
-		// An error we haven't account for, respond with HTTP 500.
+	}
+	if err != nil {
+		// An error we haven't accounted for, respond with HTTP 500.
 		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	defer file.Close()
+
+	fi, err := file.Stat()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if fi.IsDir() {
+		w.Header().Add("cache-control", "max-age=86400")
+		serveRootFile(w, r, root, h.indexPath)
 		return
 	}
 
@@ -68,5 +82,25 @@ func (h spaHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		// deserve some caching.
 		w.Header().Add("cache-control", "max-age=86400")
 	}
-	h.fs.ServeHTTP(w, r)
+	http.ServeContent(w, r, relPath, fi.ModTime(), file)
+}
+
+func serveRootFile(w http.ResponseWriter, r *http.Request, root *os.Root, name string) {
+	file, err := root.Open(name)
+	if err != nil {
+		if os.IsNotExist(err) {
+			http.NotFound(w, r)
+		} else {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
+		return
+	}
+	defer file.Close()
+
+	fi, err := file.Stat()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	http.ServeContent(w, r, name, fi.ModTime(), file)
 }
