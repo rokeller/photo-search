@@ -108,7 +108,7 @@ class HttpImpl implements Http {
         const resp = await this.fetch('/api/v1/photos/' + id + '/index', {
             method: 'DELETE',
         });
-        await this.handleResponseErrors(resp, Promise.resolve);
+        await this.handleResponseErrors(resp, async () => undefined);
     }
 
     private async fetch(url: RequestInfo | URL, init?: RequestInit): Promise<Response> {

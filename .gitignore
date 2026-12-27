@@ -2,3 +2,5 @@
 .checkpoint
 target/
 
+.coverage/
+coverage/

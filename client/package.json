@@ -7,7 +7,9 @@
     "dev": "VITE_APP_VERSION=$(git describe --tags --dirty) vite",
     "build": "tsc && vite build",
     "lint": "oxlint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@azure/msal-browser": "^5.31.2",
@@ -25,14 +27,20 @@
     "react-toastify": "^11.2.0"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "globals": "^17.15.0",
+    "jsdom": "^27.4.0",
     "oxlint": "^1.98.0",
     "svgo": "^4.1.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
-    "vite-plugin-image-optimizer": "^2.0.3"
+    "vite-plugin-image-optimizer": "^2.0.3",
+    "vitest": "^5.1.2"
   }
 }
