@@ -63,7 +63,7 @@ describe('MainLayout', () => {
         expect(screen.getByText('Photo Search')).toBeInTheDocument();
         expect(screen.getByPlaceholderText('Search…')).toBeInTheDocument();
         expect(screen.getByText(/under-development/)).toBeInTheDocument();
-        await user.click(screen.getByRole('button', { name: 'show more' }));
+        await user.click(screen.getByRole('button', { hidden: true, name: 'show more' }));
         await user.click(screen.getByText('Filters'));
 
         expect(screen.getByRole('dialog')).toHaveTextContent('Define filters to apply');
