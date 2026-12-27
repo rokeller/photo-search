@@ -15,19 +15,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Node
-        uses: actions/setup-node@v7
+      - uses: pnpm/setup@v3
         with:
-          node-version: 22.x
-
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 10
+          version: 12
+          cache: true
+          runtime: node@lts
+          working-directory: client/
+          require-lockfile: true
+          install: true
 
       - name: Build Client
         run: |
-          pnpm -C client install
           pnpm -C client lint
+          pnpm -C client test
           VITE_APP_VERSION=pull_request pnpm -C client build
 
   build-test-go:
