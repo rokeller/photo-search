@@ -24,7 +24,7 @@ jobs:
           require-lockfile: true
           install: true
 
-      - name: Build Client
+      - name: Build and Test Client
         run: |
           pnpm -C client lint
           pnpm -C client test
